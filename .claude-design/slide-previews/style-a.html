@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Style A — Bold Signal</title>
+
+    <!-- Fonts: Archivo Black (display) + Space Grotesk (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           VIEWPORT FITTING: MANDATORY
+           =========================================== */
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        html {
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-height: 100%;
+            overflow: hidden;
+            padding: var(--slide-padding);
+        }
+
+        /* ===========================================
+           BOLD SIGNAL — DESIGN TOKENS
+           =========================================== */
+
+        :root {
+            /* Colors */
+            --bg-primary:     #1a1a1a;
+            --bg-secondary:   #2d2d2d;
+            --bg-gradient:    linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+            --card-orange:    #FF5722;
+            --card-amber:     #FF8F00;
+            --card-coral:     #E91E63;
+            --text-primary:   #ffffff;
+            --text-secondary: rgba(255,255,255,0.55);
+            --text-on-card:   #1a1a1a;
+            --border-subtle:  rgba(255,255,255,0.08);
+
+            /* Typography */
+            --font-display: 'Archivo Black', sans-serif;
+            --font-body:    'Space Grotesk', sans-serif;
+
+            /* Sizes — all clamp() for viewport scaling */
+            --title-size:   clamp(2rem,    7vw,  5.5rem);
+            --h2-size:      clamp(1.4rem,  4vw,  3rem);
+            --h3-size:      clamp(1rem,    2.5vw, 1.75rem);
+            --body-size:    clamp(0.8rem,  1.5vw, 1.1rem);
+            --small-size:   clamp(0.65rem, 1vw,  0.85rem);
+            --num-size:     clamp(4rem,    10vw, 9rem);
+
+            /* Spacing */
+            --slide-padding: clamp(1.5rem, 5vw, 5rem);
+            --content-gap:   clamp(0.75rem, 2vw, 2rem);
+        }
+
+        /* ===========================================
+           GLOBAL BASE
+           =========================================== */
+
+        body {
+            background: var(--bg-primary);
+            font-family: var(--font-body);
+            color: var(--text-primary);
+        }
+
+        /* ===========================================
+           NAVIGATION
+           =========================================== */
+
+        .nav-dots {
+            position: fixed;
+            right: clamp(0.75rem, 2vw, 1.5rem);
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            z-index: 100;
+        }
+
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+            cursor: pointer;
+            transition: background 0.25s, transform 0.25s;
+        }
+
+        .nav-dot.active {
+            background: var(--card-orange);
+            transform: scale(1.4);
+        }
+
+        .keyboard-hint {
+            position: fixed;
+            bottom: clamp(0.75rem, 2vh, 1.5rem);
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: var(--card-orange);
+            transition: width 0.4s ease;
+            z-index: 200;
+        }
+
+        /* Style badge */
+        .style-badge {
+            position: fixed;
+            top: clamp(0.75rem, 2vh, 1.5rem);
+            left: clamp(1rem, 3vw, 2rem);
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            font-weight: 500;
+            color: var(--text-secondary);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            z-index: 100;
+        }
+
+        /* ===========================================
+           SLIDE 1 — TITLE
+           =========================================== */
+
+        #slide-1 {
+            background: var(--bg-gradient);
+        }
+
+        /* Large section number — top-left decorative */
+        .slide-number {
+            position: absolute;
+            top: clamp(1rem, 3vh, 2.5rem);
+            left: var(--slide-padding);
+            font-family: var(--font-display);
+            font-size: var(--num-size);
+            color: rgba(255,255,255,0.04);
+            line-height: 1;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        /* Slide breadcrumb — top-right */
+        .slide-breadcrumb {
+            position: absolute;
+            top: clamp(1rem, 3vh, 2rem);
+            right: var(--slide-padding);
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .breadcrumb-item {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            opacity: 0.3;
+            transition: opacity 0.25s;
+        }
+
+        .breadcrumb-item.active {
+            opacity: 1;
+            color: var(--card-orange);
+        }
+
+        .breadcrumb-sep {
+            opacity: 0.2;
+            font-size: var(--small-size);
+        }
+
+        /* Title layout — bottom-left alignment */
+        .title-layout {
+            display: grid;
+            grid-template-columns: 1fr clamp(180px, 35vw, 420px);
+            gap: var(--content-gap);
+            align-items: end;
+            height: 100%;
+            padding: var(--slide-padding);
+            padding-top: calc(var(--slide-padding) + 4rem);
+        }
+
+        .title-left {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            gap: clamp(0.5rem, 1.5vw, 1rem);
+        }
+
+        .eyebrow {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--card-orange);
+        }
+
+        .slide-title {
+            font-family: var(--font-display);
+            font-size: var(--title-size);
+            line-height: 0.95;
+            color: var(--text-primary);
+        }
+
+        .slide-subtitle {
+            font-family: var(--font-body);
+            font-size: var(--body-size);
+            font-weight: 400;
+            color: var(--text-secondary);
+            max-width: 40ch;
+            line-height: 1.6;
+        }
+
+        /* Bold card on right */
+        .title-card {
+            background: var(--card-orange);
+            border-radius: clamp(12px, 2vw, 20px);
+            padding: clamp(1.25rem, 3vw, 2.5rem);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            aspect-ratio: 3 / 4;
+            max-height: min(72vh, 520px);
+        }
+
+        .card-label {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-on-card);
+            opacity: 0.6;
+        }
+
+        .card-stat {
+            font-family: var(--font-display);
+            font-size: clamp(3rem, 8vw, 7rem);
+            line-height: 1;
+            color: var(--text-on-card);
+        }
+
+        .card-caption {
+            font-family: var(--font-body);
+            font-size: var(--body-size);
+            font-weight: 500;
+            color: var(--text-on-card);
+            opacity: 0.75;
+        }
+
+        /* ===========================================
+           SLIDE 2 — CONTENT (BULLETS)
+           =========================================== */
+
+        #slide-2 {
+            background: var(--bg-gradient);
+        }
+
+        .content-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(2rem, 5vw, 5rem);
+            align-items: center;
+            height: 100%;
+            padding: var(--slide-padding);
+        }
+
+        .content-left {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.75rem, 2vw, 1.5rem);
+        }
+
+        .section-num {
+            font-family: var(--font-display);
+            font-size: clamp(0.9rem, 2vw, 1.25rem);
+            color: var(--card-orange);
+            letter-spacing: 0.1em;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: var(--h2-size);
+            line-height: 1.05;
+            color: var(--text-primary);
+        }
+
+        .section-body {
+            font-family: var(--font-body);
+            font-size: var(--body-size);
+            color: var(--text-secondary);
+            line-height: 1.65;
+            max-width: 38ch;
+        }
+
+        .bullet-list {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.6rem, 1.5vw, 1rem);
+            list-style: none;
+        }
+
+        .bullet-item {
+            display: flex;
+            align-items: flex-start;
+            gap: clamp(0.6rem, 1.5vw, 1rem);
+            font-family: var(--font-body);
+            font-size: var(--body-size);
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .bullet-mark {
+            width: clamp(28px, 3.5vw, 40px);
+            height: clamp(28px, 3.5vw, 40px);
+            background: var(--card-orange);
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-size: clamp(0.6rem, 1.2vw, 0.85rem);
+            color: var(--text-on-card);
+            margin-top: 0.1em;
+        }
+
+        /* ===========================================
+           SLIDE 3 — FEATURE GRID
+           =========================================== */
+
+        #slide-3 {
+            background: var(--bg-gradient);
+        }
+
+        .grid-layout {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(1rem, 2.5vw, 2rem);
+            height: 100%;
+            padding: var(--slide-padding);
+            justify-content: center;
+        }
+
+        .grid-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-shrink: 0;
+        }
+
+        .grid-title {
+            font-family: var(--font-display);
+            font-size: var(--h2-size);
+            line-height: 1.05;
+            color: var(--text-primary);
+        }
+
+        .grid-count {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+            letter-spacing: 0.1em;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(0.6rem, 1.5vw, 1.25rem);
+            flex: 1;
+            max-height: min(65vh, 500px);
+        }
+
+        .feature-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border-subtle);
+            border-radius: clamp(8px, 1.5vw, 14px);
+            padding: clamp(1rem, 2.5vw, 1.75rem);
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.5rem, 1vw, 0.75rem);
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .feature-card:hover {
+            background: rgba(255,255,255,0.07);
+            border-color: rgba(255,87,34,0.4);
+        }
+
+        .feature-card.highlight {
+            background: var(--card-orange);
+            border-color: transparent;
+        }
+
+        .feature-icon {
+            width: clamp(28px, 3.5vw, 40px);
+            height: clamp(28px, 3.5vw, 40px);
+            background: rgba(255,255,255,0.12);
+            border-radius: clamp(6px, 1vw, 10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(0.75rem, 1.5vw, 1rem);
+        }
+
+        .feature-card.highlight .feature-icon {
+            background: rgba(26,26,26,0.15);
+        }
+
+        .feature-name {
+            font-family: var(--font-display);
+            font-size: var(--h3-size);
+            line-height: 1.1;
+            color: var(--text-primary);
+        }
+
+        .feature-card.highlight .feature-name {
+            color: var(--text-on-card);
+        }
+
+        .feature-desc {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        .feature-card.highlight .feature-desc {
+            color: rgba(26,26,26,0.7);
+        }
+
+        /* ===========================================
+           SLIDE 4 — QUOTE / CLOSING
+           =========================================== */
+
+        #slide-4 {
+            background: var(--card-orange);
+        }
+
+        .quote-layout {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            padding: var(--slide-padding);
+        }
+
+        .quote-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-shrink: 0;
+        }
+
+        .quote-label {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-on-card);
+            opacity: 0.5;
+        }
+
+        .quote-slide-num {
+            font-family: var(--font-display);
+            font-size: var(--small-size);
+            color: var(--text-on-card);
+            opacity: 0.4;
+        }
+
+        .quote-center {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: clamp(1rem, 2.5vw, 2rem);
+        }
+
+        .quotemark {
+            font-family: var(--font-display);
+            font-size: clamp(5rem, 14vw, 11rem);
+            line-height: 0.7;
+            color: var(--text-on-card);
+            opacity: 0.2;
+        }
+
+        .quote-text {
+            font-family: var(--font-display);
+            font-size: clamp(1.4rem, 4.5vw, 3.5rem);
+            line-height: 1.1;
+            color: var(--text-on-card);
+            max-width: 20ch;
+        }
+
+        .quote-attribution {
+            font-family: var(--font-body);
+            font-size: var(--body-size);
+            color: var(--text-on-card);
+            opacity: 0.6;
+            font-weight: 500;
+        }
+
+        .quote-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .cta-line {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .cta-text {
+            font-family: var(--font-display);
+            font-size: var(--h3-size);
+            color: var(--text-on-card);
+        }
+
+        .cta-arrow {
+            width: clamp(36px, 5vw, 52px);
+            height: clamp(36px, 5vw, 52px);
+            background: var(--text-on-card);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1rem, 2vw, 1.4rem);
+            color: var(--card-orange);
+        }
+
+        /* ===========================================
+           RESPONSIVE — HEIGHT BREAKPOINTS
+           =========================================== */
+
+        @media (max-height: 700px) {
+            :root {
+                --slide-padding: clamp(0.75rem, 3vw, 2.5rem);
+                --content-gap:   clamp(0.4rem, 1.5vw, 1rem);
+                --title-size:    clamp(1.5rem, 5.5vw, 3.5rem);
+            }
+        }
+
+        @media (max-height: 600px) {
+            :root {
+                --slide-padding: clamp(0.6rem, 2.5vw, 1.5rem);
+                --title-size:    clamp(1.25rem, 4.5vw, 2.5rem);
+                --body-size:     clamp(0.7rem, 1.2vw, 0.95rem);
+            }
+
+            .nav-dots,
+            .keyboard-hint { display: none; }
+        }
+
+        @media (max-height: 500px) {
+            :root {
+                --slide-padding: clamp(0.4rem, 2vw, 1rem);
+                --title-size:    clamp(1rem, 3.5vw, 1.75rem);
+            }
+        }
+
+        /* Narrow screens */
+        @media (max-width: 700px) {
+            .title-layout {
+                grid-template-columns: 1fr;
+            }
+            .title-card { display: none; }
+            .content-layout { grid-template-columns: 1fr; }
+            .feature-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 480px) {
+            .feature-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+
+        /* ===========================================
+           REVEAL ANIMATIONS
+           =========================================== */
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.55s ease, transform 0.55s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+        .reveal-delay-5 { transition-delay: 0.5s; }
+        .reveal-delay-6 { transition-delay: 0.6s; }
+    </style>
+</head>
+<body>
+
+    <!-- Fixed UI -->
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="style-badge">Style A — Bold Signal</div>
+
+    <nav class="nav-dots" id="navDots" aria-label="Slide navigation">
+        <button class="nav-dot active" data-slide="0" aria-label="Slide 1"></button>
+        <button class="nav-dot" data-slide="1" aria-label="Slide 2"></button>
+        <button class="nav-dot" data-slide="2" aria-label="Slide 3"></button>
+        <button class="nav-dot" data-slide="3" aria-label="Slide 4"></button>
+    </nav>
+
+    <p class="keyboard-hint" aria-hidden="true">↑ ↓ scroll · arrow keys · swipe</p>
+
+    <!-- =============================================
+         SLIDE 1 — TITLE
+         ============================================= -->
+    <section class="slide" id="slide-1" aria-label="Slide 1: Title">
+        <div class="slide-number" aria-hidden="true">01</div>
+
+        <div class="slide-breadcrumb" aria-hidden="true">
+            <span class="breadcrumb-item active">Intro</span>
+            <span class="breadcrumb-sep">·</span>
+            <span class="breadcrumb-item">Approach</span>
+            <span class="breadcrumb-sep">·</span>
+            <span class="breadcrumb-item">Features</span>
+            <span class="breadcrumb-sep">·</span>
+            <span class="breadcrumb-item">Next Steps</span>
+        </div>
+
+        <div class="title-layout">
+            <div class="title-left">
+                <span class="eyebrow reveal">Annual Report · 2025</span>
+                <h1 class="slide-title reveal reveal-delay-1">Bold<br>Signal.</h1>
+                <p class="slide-subtitle reveal reveal-delay-2">
+                    A presentation style built for impact. High contrast, decisive layout, zero compromise.
+                </p>
+            </div>
+
+            <div class="title-card reveal reveal-delay-2" aria-hidden="true">
+                <span class="card-label">Growth</span>
+                <span class="card-stat">3×</span>
+                <span class="card-caption">Year over year revenue, driven by product-led expansion.</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- =============================================
+         SLIDE 2 — CONTENT / BULLETS
+         ============================================= -->
+    <section class="slide" id="slide-2" aria-label="Slide 2: Approach">
+        <div class="slide-number" aria-hidden="true">02</div>
+
+        <div class="content-layout">
+            <div class="content-left">
+                <span class="section-num reveal">02 / Approach</span>
+                <h2 class="section-title reveal reveal-delay-1">How We<br>Get There</h2>
+                <p class="section-body reveal reveal-delay-2">
+                    Four pillars drive everything we build — every decision maps back to at least one of them.
+                </p>
+            </div>
+
+            <ul class="bullet-list" aria-label="Key points">
+                <li class="bullet-item reveal reveal-delay-1">
+                    <span class="bullet-mark" aria-hidden="true">01</span>
+                    <span>Ship fast, learn faster. We prioritize validated signal over polished assumption.</span>
+                </li>
+                <li class="bullet-item reveal reveal-delay-2">
+                    <span class="bullet-mark" aria-hidden="true">02</span>
+                    <span>Own the outcome. Every team member is a stakeholder in what we deliver.</span>
+                </li>
+                <li class="bullet-item reveal reveal-delay-3">
+                    <span class="bullet-mark" aria-hidden="true">03</span>
+                    <span>Design for clarity. If you need to explain it, simplify it first.</span>
+                </li>
+                <li class="bullet-item reveal reveal-delay-4">
+                    <span class="bullet-mark" aria-hidden="true">04</span>
+                    <span>Compounding beats sprinting. Small consistent gains outperform big bursts.</span>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- =============================================
+         SLIDE 3 — FEATURE GRID
+         ============================================= -->
+    <section class="slide" id="slide-3" aria-label="Slide 3: Features">
+        <div class="slide-number" aria-hidden="true">03</div>
+
+        <div class="grid-layout">
+            <div class="grid-header">
+                <h2 class="grid-title reveal">What We<br>Deliver</h2>
+                <span class="grid-count reveal">6 capabilities</span>
+            </div>
+
+            <div class="feature-grid">
+                <div class="feature-card highlight reveal reveal-delay-1">
+                    <div class="feature-icon" aria-hidden="true">⚡</div>
+                    <h3 class="feature-name">Speed</h3>
+                    <p class="feature-desc">From concept to shipped in days, not quarters.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-2">
+                    <div class="feature-icon" aria-hidden="true">◎</div>
+                    <h3 class="feature-name">Precision</h3>
+                    <p class="feature-desc">Every element placed with intent and purpose.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-3">
+                    <div class="feature-icon" aria-hidden="true">◈</div>
+                    <h3 class="feature-name">Scale</h3>
+                    <p class="feature-desc">Architecture that grows with your ambitions.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-2">
+                    <div class="feature-icon" aria-hidden="true">◆</div>
+                    <h3 class="feature-name">Trust</h3>
+                    <p class="feature-desc">Reliability you can stake a roadmap on.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-3">
+                    <div class="feature-icon" aria-hidden="true">⬡</div>
+                    <h3 class="feature-name">Insight</h3>
+                    <p class="feature-desc">Data that drives decisions, not just dashboards.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-4">
+                    <div class="feature-icon" aria-hidden="true">▲</div>
+                    <h3 class="feature-name">Growth</h3>
+                    <p class="feature-desc">Compounding value across every engagement.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =============================================
+         SLIDE 4 — QUOTE / CLOSING
+         ============================================= -->
+    <section class="slide" id="slide-4" aria-label="Slide 4: Closing">
+        <div class="quote-layout">
+            <div class="quote-top">
+                <span class="quote-label reveal">Key Takeaway</span>
+                <span class="quote-slide-num reveal">04 / 04</span>
+            </div>
+
+            <div class="quote-center">
+                <div class="quotemark reveal" aria-hidden="true">"</div>
+                <blockquote class="quote-text reveal reveal-delay-1">
+                    Clarity is the boldest thing you can bring to a room.
+                </blockquote>
+                <cite class="quote-attribution reveal reveal-delay-2">— Design principle, Bold Signal</cite>
+            </div>
+
+            <div class="quote-bottom">
+                <div class="cta-line reveal reveal-delay-3">
+                    <span class="cta-text">Let's talk</span>
+                    <div class="cta-arrow" aria-hidden="true">→</div>
+                </div>
+                <span class="quote-attribution reveal reveal-delay-3" style="opacity:0.35;">hello@company.com</span>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // =============================================
+        // SLIDE CONTROLLER
+        // =============================================
+
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const dots   = Array.from(document.querySelectorAll('.nav-dot'));
+        const bar    = document.getElementById('progressBar');
+        let current  = 0;
+        let scrolling = false;
+
+        function updateUI(index) {
+            const pct = slides.length > 1
+                ? (index / (slides.length - 1)) * 100
+                : 100;
+            bar.style.width = pct + '%';
+
+            dots.forEach((d, i) => d.classList.toggle('active', i === index));
+        }
+
+        function goTo(index) {
+            index = Math.max(0, Math.min(slides.length - 1, index));
+            current = index;
+            slides[index].scrollIntoView({ behavior: 'smooth' });
+            updateUI(index);
+        }
+
+        // Intersection observer — track active slide & trigger reveals
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const idx = slides.indexOf(entry.target);
+                    if (idx !== -1) {
+                        current = idx;
+                        updateUI(idx);
+                    }
+                    // Reveal animations for this slide
+                    entry.target.querySelectorAll('.reveal').forEach(el => {
+                        el.classList.add('visible');
+                    });
+                }
+            });
+        }, { threshold: 0.5 });
+
+        slides.forEach(s => observer.observe(s));
+
+        // Nav dots
+        dots.forEach((dot, i) => {
+            dot.addEventListener('click', () => goTo(i));
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                goTo(current + 1);
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                e.preventDefault();
+                goTo(current - 1);
+            }
+        });
+
+        // Wheel navigation (debounced)
+        let wheelTimer = null;
+        document.addEventListener('wheel', e => {
+            e.preventDefault();
+            if (wheelTimer) return;
+            goTo(e.deltaY > 0 ? current + 1 : current - 1);
+            wheelTimer = setTimeout(() => { wheelTimer = null; }, 800);
+        }, { passive: false });
+
+        // Touch/swipe
+        let touchY = null;
+        document.addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, { passive: true });
+        document.addEventListener('touchend', e => {
+            if (touchY === null) return;
+            const delta = touchY - e.changedTouches[0].clientY;
+            if (Math.abs(delta) > 40) goTo(delta > 0 ? current + 1 : current - 1);
+            touchY = null;
+        }, { passive: true });
+
+        // Init
+        updateUI(0);
+    </script>
+</body>
+</html>
