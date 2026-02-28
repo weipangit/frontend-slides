@@ -1,0 +1,17 @@
+{
+  "name": "frontend-slides-pdf",
+  "version": "1.0.0",
+  "description": "Convert web pages and HTML slide presentations to PDF using Playwright",
+  "bin": {
+    "pdf-generator": "./pdf-generator.js"
+  },
+  "scripts": {
+    "pdf": "node pdf-generator.js"
+  },
+  "peerDependencies": {
+    "playwright": ">=1.30.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

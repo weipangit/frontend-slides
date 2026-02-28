@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frontend Slides — 示例演示</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131f;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: rgba(124,58,237,0.3);
+    --font: 'Segoe UI', system-ui, sans-serif;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    overflow: hidden;
+  }
+
+  /* ── Layout ── */
+  .deck {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .slides-wrapper {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 4rem;
+    opacity: 0;
+    transform: translateX(60px);
+    transition: opacity .5s ease, transform .5s ease;
+    pointer-events: none;
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .slide.exit {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+
+  /* ── Progress bar ── */
+  .progress-bar {
+    height: 3px;
+    background: var(--surface);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width .4s ease;
+  }
+
+  /* ── Nav dots ── */
+  .nav-dots {
+    display: flex;
+    justify-content: center;
+    gap: .5rem;
+    padding: .75rem;
+    background: var(--surface);
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    border: none;
+    cursor: pointer;
+    transition: background .3s, transform .2s;
+    padding: 0;
+  }
+
+  .dot.active {
+    background: var(--accent);
+    transform: scale(1.4);
+  }
+
+  /* ── Slide content helpers ── */
+  .tag {
+    font-size: .75rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  h2 {
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-weight: 700;
+    color: #fff;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+
+  .subtitle {
+    font-size: 1.1rem;
+    color: var(--muted);
+    text-align: center;
+    max-width: 50ch;
+    line-height: 1.7;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 2rem;
+    width: 100%;
+    max-width: 900px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .card .icon {
+    font-size: 2rem;
+    margin-bottom: .75rem;
+  }
+
+  .card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: .5rem;
+  }
+
+  .card p {
+    font-size: .875rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .code-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem 2rem;
+    font-family: 'Fira Code', 'Cascadia Code', monospace;
+    font-size: .95rem;
+    color: #a5f3fc;
+    text-align: left;
+    width: 100%;
+    max-width: 700px;
+    margin-top: 1.5rem;
+    line-height: 1.8;
+  }
+
+  .code-block .comment { color: var(--muted); }
+  .code-block .keyword { color: #c084fc; }
+  .code-block .string  { color: #86efac; }
+
+  .big-stat {
+    font-size: 6rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 1.25rem;
+    color: var(--muted);
+    margin-top: .5rem;
+  }
+
+  /* ── Keyboard hint ── */
+  .hint {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    font-size: .7rem;
+    color: var(--muted);
+    opacity: .5;
+  }
+
+  /* ── Print / PDF ── */
+  @media print {
+    .deck { position: static; }
+    .slides-wrapper { overflow: visible; height: auto; }
+    .slide {
+      position: relative;
+      page-break-after: always;
+      break-after: page;
+      opacity: 1 !important;
+      transform: none !important;
+      height: 100vh;
+    }
+    .progress-bar, .nav-dots, .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck">
+  <!-- Progress bar -->
+  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+  <div class="slides-wrapper">
+
+    <!-- Slide 1: Title -->
+    <section class="slide active" id="s0">
+      <div class="tag">Frontend Slides × PDF Generator</div>
+      <h1>网页转 PDF<br>零依赖工具</h1>
+      <p class="subtitle">基于 Playwright + Chromium — 将任意网页或 HTML 幻灯片转为高质量 PDF</p>
+    </section>
+
+    <!-- Slide 2: Features -->
+    <section class="slide" id="s1">
+      <div class="tag">核心特性</div>
+      <h2>为什么选择这个工具？</h2>
+      <div class="card-grid">
+        <div class="card">
+          <div class="icon">🎯</div>
+          <h3>零依赖输出</h3>
+          <p>单文件 HTML，内嵌 CSS/JS，10 年后依然可用</p>
+        </div>
+        <div class="card">
+          <div class="icon">🖨️</div>
+          <h3>像素级还原</h3>
+          <p>Chromium 渲染引擎，与浏览器显示完全一致</p>
+        </div>
+        <div class="card">
+          <div class="icon">⚡</div>
+          <h3>一行命令</h3>
+          <p>无需安装额外工具，Playwright 已内置 Chromium</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: Usage -->
+    <section class="slide" id="s2">
+      <div class="tag">使用方法</div>
+      <h2>一行命令搞定</h2>
+      <div class="code-block">
+<span class="comment"># 普通网页 → PDF</span>
+node pdf-generator.js https://example.com
+
+<span class="comment"># 本地 HTML 幻灯片 → PDF（幻灯片模式）</span>
+node pdf-generator.js slides.html <span class="keyword">--slides --landscape</span>
+
+<span class="comment"># 自定义纸张与边距</span>
+node pdf-generator.js report.html <span class="keyword">-f</span> Letter <span class="keyword">-m</span> <span class="string">2cm</span> <span class="keyword">-o</span> report.pdf</div>
+    </section>
+
+    <!-- Slide 4: Stat -->
+    <section class="slide" id="s3">
+      <div class="big-stat">∞</div>
+      <div class="stat-label">支持任意 URL 或本地 HTML 文件</div>
+      <p class="subtitle" style="margin-top:2rem">支持 A4 / A3 / Letter / Legal / Tabloid<br>横向 · 纵向 · 自定义边距 · 背景图形</p>
+    </section>
+
+    <!-- Slide 5: End -->
+    <section class="slide" id="s4">
+      <div class="tag">开始使用</div>
+      <h1>Ready to<br>Export?</h1>
+      <p class="subtitle"><code style="color:var(--accent2)">node pdf-generator.js --help</code></p>
+    </section>
+
+  </div><!-- /.slides-wrapper -->
+
+  <!-- Nav dots -->
+  <div class="nav-dots" id="dots"></div>
+</div>
+
+<div class="hint">← → 切换幻灯片 &nbsp;|&nbsp; Space 下一张</div>
+
+<script>
+(function() {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsEl = document.getElementById('dots');
+  const progress = document.getElementById('progress');
+  let current = 0;
+
+  // Build dots
+  slides.forEach((_, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'dot' + (i === 0 ? ' active' : '');
+    btn.setAttribute('aria-label', `Slide ${i + 1}`);
+    btn.addEventListener('click', () => goTo(i));
+    dotsEl.appendChild(btn);
+  });
+
+  function goTo(n) {
+    if (n === current) return;
+    slides[current].classList.remove('active');
+    slides[current].classList.add('exit');
+    setTimeout(() => slides[current > n ? current : current].classList.remove('exit'), 500);
+
+    const prev = current;
+    current = Math.max(0, Math.min(n, slides.length - 1));
+
+    slides[prev].classList.remove('active');
+    slides[current].classList.add('active');
+
+    document.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i === current);
+    });
+
+    progress.style.width = ((current + 1) / slides.length * 100) + '%';
+  }
+
+  function next() { goTo(current + 1); }
+  function prev() { goTo(current - 1); }
+
+  // Keyboard
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')                    { e.preventDefault(); prev(); }
+  });
+
+  // Touch
+  let touchX = 0;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const dx = touchX - e.changedTouches[0].clientX;
+    if (Math.abs(dx) > 40) dx > 0 ? next() : prev();
+  });
+
+  // Mouse wheel
+  let wheelLock = false;
+  document.addEventListener('wheel', e => {
+    if (wheelLock) return;
+    wheelLock = true;
+    e.deltaY > 0 ? next() : prev();
+    setTimeout(() => { wheelLock = false; }, 600);
+  }, { passive: true });
+
+  // Init progress
+  progress.style.width = (1 / slides.length * 100) + '%';
+})();
+</script>
+</body>
+</html>
